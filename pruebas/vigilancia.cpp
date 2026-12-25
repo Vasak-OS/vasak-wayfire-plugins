@@ -213,6 +213,40 @@ int main()
     comprobar(vasak::decidir("/usr/bin/vasak-shot", "ext_data_control_manager_v1") ==
         vasak::Decision::NEGAR, "la herramienta de capturas no lee el portapapeles");
 
+    // El helper de la segunda pantalla de vasak-connect sólo captura: esos
+    // tres protocolos y nada más. El modo de la salida headless lo da Wayfire
+    // al crearla por IPC, no por `wlr-output-management` (least-privilege).
+    comprobar(vasak::decidir("/usr/bin/vasak-connect-screencast", "zwlr_screencopy_manager_v1") ==
+        vasak::Decision::PERMITIR, "el helper de la segunda pantalla puede capturar");
+    comprobar(
+        vasak::decidir("/usr/bin/vasak-connect-screencast", "ext_image_copy_capture_manager_v1") ==
+        vasak::Decision::PERMITIR, "también por el protocolo nuevo de captura");
+    comprobar(
+        vasak::decidir("/usr/bin/vasak-connect-screencast",
+            "ext_output_image_capture_source_manager_v1") ==
+        vasak::Decision::PERMITIR, "y puede elegir qué salida capturar");
+    // Sólo captura: el modo de la salida headless lo fija el IPC de Wayfire, no
+    // el protocolo privilegiado de output-management (mínimo privilegio).
+    comprobar(vasak::decidir("/usr/bin/vasak-connect-screencast", "zwlr_output_manager_v1") ==
+        vasak::Decision::NEGAR, "el helper de la segunda pantalla no configura salidas");
+    comprobar(vasak::decidir("/usr/bin/vasak-connect-screencast", "ext_data_control_manager_v1") ==
+        vasak::Decision::NEGAR, "el helper de la segunda pantalla no lee el portapapeles");
+    comprobar(vasak::decidir("/usr/bin/vasak-connect-screencast", "zwlr_layer_shell_v1") ==
+        vasak::Decision::NEGAR, "ni dibuja capas sobre el escritorio");
+    comprobar(vasak::decidir("/usr/bin/vasak-connect-screencast",
+            "zwp_virtual_keyboard_manager_v1") ==
+        vasak::Decision::NEGAR, "ni escribe teclas");
+    comprobar(vasak::decidir("/usr/bin/vasak-connect-screencast", "zwlr_export_dmabuf_manager_v1") ==
+        vasak::Decision::NEGAR, "el helper de la segunda pantalla no usa el volcado dmabuf");
+    // La fila es por ejecutable: otro programa no hereda la captura del helper.
+    comprobar(vasak::decidir("/usr/bin/vasak-connect-screencast-falso",
+            "zwlr_screencopy_manager_v1") == vasak::Decision::NEGAR,
+        "un programa con nombre parecido al del helper no puede capturar");
+    // `vasak-shot` no gana `zwlr_output_manager_v1` por el cambio: es una fila
+    // por programa, no una lista compartida.
+    comprobar(vasak::decidir("/usr/bin/vasak-shot", "zwlr_output_manager_v1") ==
+        vasak::Decision::NEGAR, "la herramienta de capturas no configura salidas");
+
     // Y `grim` ya no está. Estaba porque `vasak-shot` lo llamaba para tomar los
     // píxeles, y como esta lista es por ejecutable y `grim` lo puede correr
     // cualquiera, era el intermediario de todo el mundo: un guion de dos líneas
