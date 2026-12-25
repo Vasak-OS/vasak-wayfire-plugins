@@ -163,6 +163,16 @@ constexpr auto ALLOWED = std::to_array<Permission>({
     {"/usr/bin/vasak-press-and-hold",
      {"zwlr_layer_shell_v1", "zwp_virtual_keyboard_manager_v1", nullptr}},
 
+    // El daemon de vasak-connect, para el KVM (vasak-connect#27): inyecta el
+    // input del teléfono pareado en la sesión. Necesita el puntero virtual
+    // (mover y hacer clic) y el teclado virtual (escribir teclas). Los dos
+    // protocolos están clasificados `ESPIA` arriba, así que sin esta fila el
+    // vigía no se los liga y el control remoto no funciona. La segunda puerta
+    // —la capacidad `input` revocable por el usuario— la decide vasak-permissions
+    // en runtime; acá sólo se habilita que el binario del sistema pueda pedirlos.
+    {"/usr/bin/vasak-connect",
+     {"zwlr_virtual_pointer_manager_v1", "zwp_virtual_keyboard_manager_v1", nullptr}},
+
     // `grim` **no** está, y sacarlo es el punto de este cambio.
     //
     // Estaba porque `vasak-shot` no tomaba los píxeles: lo llamaba a él. Pero

@@ -151,6 +151,19 @@ int main()
         vasak::Decision::NEGAR, "ni captura la pantalla");
     comprobar(vasak::decidir("/usr/bin/vasak-resonance", "zwp_virtual_keyboard_manager_v1") ==
         vasak::Decision::NEGAR, "ni escribe por un teclado virtual");
+    // El daemon de vasak-connect, para el KVM (vasak-connect#27): inyecta el
+    // puntero y el teclado del teléfono pareado. Sólo esos dos: no ve las
+    // ventanas, ni captura la pantalla, ni lee el portapapeles.
+    comprobar(vasak::decidir("/usr/bin/vasak-connect", "zwlr_virtual_pointer_manager_v1") ==
+        vasak::Decision::PERMITIR, "el KVM puede mover el puntero virtual");
+    comprobar(vasak::decidir("/usr/bin/vasak-connect", "zwp_virtual_keyboard_manager_v1") ==
+        vasak::Decision::PERMITIR, "y escribir por el teclado virtual");
+    comprobar(vasak::decidir("/usr/bin/vasak-connect", "zwlr_screencopy_manager_v1") ==
+        vasak::Decision::NEGAR, "pero no captura la pantalla");
+    comprobar(vasak::decidir("/usr/bin/vasak-connect", "ext_data_control_manager_v1") ==
+        vasak::Decision::NEGAR, "ni lee el portapapeles");
+    comprobar(vasak::decidir("/usr/bin/cualquiera", "zwlr_virtual_pointer_manager_v1") ==
+        vasak::Decision::NEGAR, "y un programa cualquiera no mueve el puntero");
     // El binario, no el paquete: `vasak-session-manager` publica tres, y el
     // que bloquea es éste. Escrito como prueba porque la lista decía el
     // nombre del gestor de sesión y el bloqueo no se tomaba —y sin bloqueo la
