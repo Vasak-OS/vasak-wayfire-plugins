@@ -141,6 +141,21 @@ constexpr auto ALLOWED = std::to_array<Permission>({
     {"/usr/bin/vasak-shot",
      {"zwlr_layer_shell_v1", "zwlr_screencopy_manager_v1",
       "ext_image_copy_capture_manager_v1", "ext_output_image_capture_source_manager_v1", nullptr}},
+    // El helper de captura de la segunda pantalla (vasak-connect, #28). El
+    // teléfono es un display tonto: `vasak-connect` crea una salida `HEADLESS-N`
+    // por el IPC de Wayfire y spawnea este binario, que captura esa salida y la
+    // manda por la red. Sólo captura, con los tres protocolos de `vasak-shot`
+    // —el `zwlr_` viejo y los dos `ext_` nuevos—, porque cuál ofrece el
+    // compositor cambia sin avisar.
+    //
+    // No lleva `zwlr_output_manager_v1`: la salida headless toma su modo y
+    // refresco del IPC de Wayfire que ya la crea (`wayfire/create-headless-output`),
+    // no del protocolo privilegiado de output-management. Dárselo de menos
+    // (least-privilege) hace que una captura comprometida no pueda tocar el
+    // layout de los monitores físicos.
+    {"/usr/bin/vasak-connect-screencast",
+     {"zwlr_screencopy_manager_v1", "ext_image_copy_capture_manager_v1",
+      "ext_output_image_capture_source_manager_v1", nullptr}},
     {"/usr/bin/slurp", {"zwlr_layer_shell_v1", nullptr}},
 
     // La pantalla de bloqueo, que es **un binario aparte** del gestor de
