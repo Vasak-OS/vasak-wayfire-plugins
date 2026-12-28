@@ -30,7 +30,7 @@ struct Entrada
 // separar: si acá falta uno que allá se oculta, la semana de medición no ve
 // quién lo pide y la lista de permitidos se decide sin ese dato. Hay una prueba
 // que lo comprueba contra una copia.
-constexpr std::array<Entrada, 22> CONOCIDOS{{
+constexpr std::array<Entrada, 23> CONOCIDOS{{
     // Ver lo que la persona hace.
     {"zwlr_screencopy_manager_v1", Gravedad::ESPIA, "capturar la pantalla"},
     {"ext_image_copy_capture_manager_v1", Gravedad::ESPIA, "capturar la pantalla (reemplazo estándar)"},
@@ -70,6 +70,14 @@ constexpr std::array<Entrada, 22> CONOCIDOS{{
     // donde el panel se dibuja, así que va a aparecer en el registro todos los
     // días; está justamente para saber **quién más** lo pide.
     {"zwf_shell_manager_v2", Gravedad::GOBIERNA, "el protocolo privilegiado del escritorio"},
+
+    // El panel del IME v1: lo publica el mismo plugin `input-method-v1` que
+    // `zwp_input_method_v1`, y coloca una superficie overlay privilegiada por
+    // encima de otras ventanas. No inyecta ni lee —por eso GOBIERNA, no
+    // ESPIA—, pero en manos de cualquiera es colocación de overlay para
+    // spoofing. Va junto a su par para no dejar media puerta abierta cuando el
+    // plugin esté cargado.
+    {"zwp_input_panel_v1", Gravedad::GOBIERNA, "dibujar el panel del IME por encima"},
 
     // Mandar sobre la entrada de toda la sesión, no sobre una ventana.
     // `transient_seat` crea un `seat` nuevo; con teclado y puntero virtuales es
