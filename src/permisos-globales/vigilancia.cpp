@@ -30,7 +30,7 @@ struct Entrada
 // separar: si acá falta uno que allá se oculta, la semana de medición no ve
 // quién lo pide y la lista de permitidos se decide sin ese dato. Hay una prueba
 // que lo comprueba contra una copia.
-constexpr std::array<Entrada, 18> CONOCIDOS{{
+constexpr std::array<Entrada, 22> CONOCIDOS{{
     // Ver lo que la persona hace.
     {"zwlr_screencopy_manager_v1", Gravedad::ESPIA, "capturar la pantalla"},
     {"ext_image_copy_capture_manager_v1", Gravedad::ESPIA, "capturar la pantalla (reemplazo estándar)"},
@@ -45,6 +45,16 @@ constexpr std::array<Entrada, 18> CONOCIDOS{{
     {"zwp_virtual_keyboard_manager_v1", Gravedad::ESPIA, "escribir teclas en cualquier ventana"},
     {"zwlr_virtual_pointer_manager_v1", Gravedad::ESPIA, "mover el puntero y hacer clic"},
     {"zwp_keyboard_shortcuts_inhibit_manager_v1", Gravedad::ESPIA, "quedarse con los atajos del escritorio"},
+    // El método de entrada (IME) hace lo del teclado virtual y una cosa más:
+    // inyecta texto con `commit_string` y toma el teclado, con lo que además lee
+    // lo que se tipea. Un cliente cualquiera con esto es un keylogger que
+    // escribe, y esquivaba la fila del teclado virtual por no estar en esta
+    // lista. Van las dos variantes que puede ofrecer este Wayfire (wlroots
+    // 0.20): la v2 del núcleo, viva por omisión, y la v1 del plugin
+    // `input-method-v1`, que VasakOS no carga hoy pero que un cliente vería si
+    // alguien lo habilita.
+    {"zwp_input_method_manager_v2", Gravedad::ESPIA, "inyectar texto y espiar el teclado"},
+    {"zwp_input_method_v1", Gravedad::ESPIA, "inyectar texto y espiar el teclado (variante vieja)"},
     // Éste pide foco, así que no se lee en segundo plano como los de
     // `data_control`. Va igual: es la selección del medio, y quien la lee ve lo
     // que se acaba de marcar en otra ventana.
@@ -60,6 +70,19 @@ constexpr std::array<Entrada, 18> CONOCIDOS{{
     // donde el panel se dibuja, así que va a aparecer en el registro todos los
     // días; está justamente para saber **quién más** lo pide.
     {"zwf_shell_manager_v2", Gravedad::GOBIERNA, "el protocolo privilegiado del escritorio"},
+
+    // Mandar sobre la entrada de toda la sesión, no sobre una ventana.
+    // `transient_seat` crea un `seat` nuevo; con teclado y puntero virtuales es
+    // otra vía de inyectar entrada sin pasar por el seat real. Lo ofrece el
+    // núcleo (wlroots 0.20) y no lo pide nada del escritorio.
+    {"ext_transient_seat_manager_v1", Gravedad::GOBIERNA, "crear un seat para inyectar entrada"},
+    // `input_inhibit` deja a toda la sesión sin teclado ni puntero mientras lo
+    // tiene tomado (DoS). wlroots 0.20 ya no lo ofrece —lo reemplazó
+    // `ext-session-lock`—, así que hoy esta fila no liga nada; va para que no
+    // caiga en el PERMITIR abierto si una versión futura vuelve a exponerlo. El
+    // global del manager se llama `zwlr_input_inhibit_manager_v1`, no
+    // `_inhibitor_`.
+    {"zwlr_input_inhibit_manager_v1", Gravedad::GOBIERNA, "dejar la sesión sin entrada"},
 }};
 
 const Entrada *buscar(std::string_view protocolo)
