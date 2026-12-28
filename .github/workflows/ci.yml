@@ -11,7 +11,8 @@
 # se perdone si falla: un paso que no puede fallar no comprueba nada y hace
 # creer que sí.
 #
-# Lo que sí se comprueba es lo único que decide algo: `vigilancia.cpp`. Está
+# Lo que sí se comprueba es lo único que decide algo: `vigilancia.cpp`, con dos
+# suites de prueba (`pruebas/vigilancia.cpp` y `pruebas/entrada.cpp`). Está
 # separado del enganche con Wayfire justamente para esto — no incluye ni un
 # encabezado de Wayland, así que compila y corre en un runner pelado.
 #
@@ -48,6 +49,11 @@ jobs:
             -o pruebas-vigilancia \
             pruebas/vigilancia.cpp src/permisos-globales/vigilancia.cpp
           ./pruebas-vigilancia
+          g++ -std=c++20 -Wall -Wextra -Werror \
+            -I src/permisos-globales \
+            -o pruebas-entrada \
+            pruebas/entrada.cpp src/permisos-globales/vigilancia.cpp
+          ./pruebas-entrada
 
   # ── SonarQube Cloud ──────────────────────────────────────────────────────
   #
