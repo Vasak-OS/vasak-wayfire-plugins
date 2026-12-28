@@ -45,7 +45,7 @@ constexpr std::array<Entrada, 23> CONOCIDOS{{
     {"zwp_virtual_keyboard_manager_v1", Gravedad::ESPIA, "escribir teclas en cualquier ventana"},
     {"zwlr_virtual_pointer_manager_v1", Gravedad::ESPIA, "mover el puntero y hacer clic"},
     {"zwp_keyboard_shortcuts_inhibit_manager_v1", Gravedad::ESPIA, "quedarse con los atajos del escritorio"},
-    // El método de entrada (IME) hace lo del teclado virtual y una cosa más:
+    // El IME (editor de entrada) hace lo del teclado virtual y una cosa más:
     // inyecta texto con `commit_string` y toma el teclado, con lo que además lee
     // lo que se tipea. Un cliente cualquiera con esto es un keylogger que
     // escribe, y esquivaba la fila del teclado virtual por no estar en esta
