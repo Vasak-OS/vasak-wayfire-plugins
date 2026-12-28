@@ -11,7 +11,7 @@
 		</option>
 		<option name="permitidos_extra" type="string">
 			<_short>Programas permitidos además</_short>
-			<_long>Rutas absolutas separadas por comas, para darle los protocolos privilegiados a algo que la lista no previó. Ejemplo: /usr/bin/obs</_long>
+			<_long>Rutas absolutas separadas por comas, para darle los protocolos privilegiados a algo que la lista no previó. Ejemplo: /usr/bin/obs. Un método de entrada de terceros (fcitx5, ibus) también va acá si lo instalás: VasakOS no trae IME, así que el filtro de entrada no se los da por omisión.</_long>
 			<default></default>
 		</option>
 	</plugin>
